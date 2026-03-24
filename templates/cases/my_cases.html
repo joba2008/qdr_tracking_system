@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}My Cases - QDR Tracking{% endblock %}
+
+{% block content %}
+<h2 class="nb-page-title">My Cases</h2>
+
+<!-- Tabs -->
+<div class="nb-tabs">
+    <a href="{% url 'cases:my_cases' %}" class="nb-tab {% if not status_filter %}nb-tab-active{% endif %}">All</a>
+    <a href="{% url 'cases:my_cases' %}?status=IN_PROGRESS" class="nb-tab {% if status_filter == 'IN_PROGRESS' %}nb-tab-active{% endif %}">In Progress</a>
+    <a href="{% url 'cases:my_cases' %}?status=COMPLETE" class="nb-tab {% if status_filter == 'COMPLETE' %}nb-tab-active{% endif %}">Complete</a>
+</div>
+
+<!-- Data Table -->
+<div class="nb-table-wrapper">
+    <table class="nb-table">
+        <thead>
+            <tr>
+                <th>Case ID</th>
+                <th>Device</th>
+                <th>Lot ID</th>
+                <th>QDR</th>
+                <th>CQDR</th>
+                <th>Type.S</th>
+                <th>Defect Mode</th>
+                <th>Scrap Qty</th>
+                <th>Scrap DateTime</th>
+                <th>Ticket Time</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for case in cases %}
+            <tr>
+                <td><strong>{{ case.case_no }}</strong></td>
+                <td>{{ case.device|default:"-" }}</td>
+                <td>{{ case.lot_id|default:"-" }}</td>
+                <td>{% if case.qdr_flag %}<span class="nb-tag nb-tag-qdr">QDR</span>{% endif %}</td>
+                <td>{% if case.cqdr_flag %}<span class="nb-tag nb-tag-cqdr">CQDR</span>{% endif %}</td>
+                <td>{{ case.type_s|default:"-" }}</td>
+                <td>{{ case.defect_mode|default:"-" }}</td>
+                <td>{{ case.scrap_qty|default:"-" }}</td>
+                <td>{{ case.scrap_datetime|date:"Y-m-d H:i"|default:"-" }}</td>
+                <td>{{ case.create_ticket_time|date:"Y-m-d H:i"|default:"-" }}</td>
+                <td><span class="nb-tag nb-tag-{{ case.status|lower }}">{{ case.get_status_display }}</span></td>
+                <td>
+                    {% if case.status == 'IN_PROGRESS' %}
+                    <a href="{% url 'cases:continue' case.id %}" class="nb-btn nb-btn-blue nb-btn-sm">Continue</a>
+                    {% else %}
+                    <a href="{% url 'cases:detail' case.id %}" class="nb-btn nb-btn-outline nb-btn-sm">Detail</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="12" class="nb-text-center" style="padding:24px;">No cases assigned to you.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if cases.has_other_pages %}
+<div class="nb-pagination">
+    {% if cases.has_previous %}
+    <a href="?page={{ cases.previous_page_number }}&status={{ status_filter }}">Prev</a>
+    {% endif %}
+    {% for num in cases.paginator.page_range %}
+    {% if cases.number == num %}
+    <span class="nb-page-current">{{ num }}</span>
+    {% elif num > cases.number|add:'-3' and num < cases.number|add:'3' %}
+    <a href="?page={{ num }}&status={{ status_filter }}">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    {% if cases.has_next %}
+    <a href="?page={{ cases.next_page_number }}&status={{ status_filter }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

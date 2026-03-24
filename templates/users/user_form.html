@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_create %}New User{% else %}Edit User{% endif %} - QDR Tracking{% endblock %}
+
+{% block content %}
+<div class="nb-flex-between nb-mb-16">
+    <h2 class="nb-page-title">{% if is_create %}Create New User{% else %}Edit User: {{ edit_user.username }}{% endif %}</h2>
+    <a href="{% url 'users:list' %}" class="nb-btn nb-btn-outline">Back to Users</a>
+</div>
+
+<div class="nb-card" style="max-width:600px;">
+    <form method="post">
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="nb-form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <small style="color:var(--clr-gray);">{{ field.help_text }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+            <small style="color:var(--clr-red);font-weight:700;">{{ error }}</small>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="nb-btn-group">
+            <button type="submit" class="nb-btn nb-btn-primary">
+                {% if is_create %}Create User{% else %}Save Changes{% endif %}
+            </button>
+            <a href="{% url 'users:list' %}" class="nb-btn nb-btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

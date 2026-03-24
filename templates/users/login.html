@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - QDR Tracking System</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+    <div class="nb-login-container">
+        <div class="nb-login-box">
+            <!-- Yellow Header -->
+            <div class="nb-login-header">
+                <h1 class="nb-login-title">QDR TRACKING</h1>
+                <p class="nb-login-subtitle">PCDRAM QDR Tracking System</p>
+            </div>
+
+            <!-- White Form Area -->
+            <div class="nb-login-form">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="nb-alert nb-alert-{{ message.tags }}" style="margin-bottom:16px;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'users:login' %}">
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="nb-alert nb-alert-error" style="margin-bottom:16px;">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="nb-form-group">
+                        <label for="id_username">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="nb-form-group">
+                        <label for="id_password">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <button type="submit" class="nb-btn nb-btn-primary">
+                        LOGIN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Case {{ case.case_no }} Detail - QDR Tracking{% endblock %}
+
+{% block content %}
+<div class="nb-flex-between nb-mb-16">
+    <h2 class="nb-page-title">Case Detail: {{ case.case_no }}</h2>
+    <div style="display:flex;gap:8px;">
+        {% if case.status == 'COMPLETE' and request.session.user_role == 'ADMIN' %}
+        <button class="nb-btn nb-btn-orange nb-btn-sm" onclick="document.getElementById('reopenModal').style.display='flex'">
+            Reopen
+        </button>
+        {% endif %}
+        <a href="{% url 'cases:table' %}" class="nb-btn nb-btn-outline">Back to Table</a>
+    </div>
+</div>
+
+<!-- Basic Info -->
+<div class="nb-card" style="margin-bottom:24px;">
+    <div class="nb-card-header">Basic Information</div>
+    <div class="nb-info-grid">
+        <div class="nb-info-item">
+            <div class="nb-info-label">Case ID</div>
+            <div class="nb-info-value">{{ case.case_no }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Status</div>
+            <div class="nb-info-value">
+                <span class="nb-tag nb-tag-{{ case.status|lower }}">{{ case.get_status_display }}</span>
+            </div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Design ID</div>
+            <div class="nb-info-value">{{ case.design_id|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Device</div>
+            <div class="nb-info-value">{{ case.device|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Lot ID</div>
+            <div class="nb-info-value">{{ case.lot_id|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">NPI</div>
+            <div class="nb-info-value">{{ case.npi|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Automotive</div>
+            <div class="nb-info-value">{{ case.automotive|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">QDR / CQDR</div>
+            <div class="nb-info-value">
+                {% if case.qdr_flag %}<span class="nb-tag nb-tag-qdr">QDR</span>{% endif %}
+                {% if case.cqdr_flag %}<span class="nb-tag nb-tag-cqdr">CQDR</span>{% endif %}
+            </div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Type.S</div>
+            <div class="nb-info-value">{{ case.type_s|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Defect Mode</div>
+            <div class="nb-info-value">{{ case.defect_mode|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Station</div>
+            <div class="nb-info-value">{{ case.station|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Scrap Qty</div>
+            <div class="nb-info-value">{{ case.scrap_qty|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Input Qty</div>
+            <div class="nb-info-value">{{ case.input_qty|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Scrap DateTime</div>
+            <div class="nb-info-value">{{ case.scrap_datetime|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item" style="grid-column: 1 / -1;">
+            <div class="nb-info-label">Result</div>
+            <div class="nb-info-value" style="word-break:break-word; white-space:normal;">{{ case.result_text|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Owner & Status Info -->
+<div class="nb-card" style="margin-bottom:24px;">
+    <div class="nb-card-header">Status & Assignment</div>
+    <div class="nb-info-grid">
+        <div class="nb-info-item">
+            <div class="nb-info-label">Owner</div>
+            <div class="nb-info-value">{{ case.owner_name|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Assigned By</div>
+            <div class="nb-info-value">{{ case.assigned_by|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Assigned At</div>
+            <div class="nb-info-value">{{ case.assigned_at|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Ticket Time</div>
+            <div class="nb-info-value">{{ case.create_ticket_time|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Affected Qty</div>
+            <div class="nb-info-value">{{ case.affected_qty|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Completed At</div>
+            <div class="nb-info-value">{{ case.completed_at|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Created At</div>
+            <div class="nb-info-value">{{ case.created_at|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Updated At</div>
+            <div class="nb-info-value">{{ case.updated_at|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Details -->
+{% if case.latest_action or case.root_cause or case.containment_action or case.corrective_action or case.remark %}
+<div class="nb-card" style="margin-bottom:24px;">
+    <div class="nb-card-header">Action Details</div>
+    <div class="nb-info-grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="nb-info-item">
+            <div class="nb-info-label">Latest Action</div>
+            <div class="nb-info-value" style="white-space:pre-wrap;">{{ case.latest_action|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Root Cause</div>
+            <div class="nb-info-value" style="white-space:pre-wrap;">{{ case.root_cause|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Containment Action</div>
+            <div class="nb-info-value" style="white-space:pre-wrap;">{{ case.containment_action|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Corrective Action</div>
+            <div class="nb-info-value" style="white-space:pre-wrap;">{{ case.corrective_action|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item" style="grid-column: 1 / -1;">
+            <div class="nb-info-label">Remark</div>
+            <div class="nb-info-value" style="white-space:pre-wrap;">{{ case.remark|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Action History -->
+<div class="nb-card">
+    <div class="nb-card-header">Action History</div>
+    {% if action_logs %}
+    <div class="nb-timeline">
+        {% for log in action_logs %}
+        <div class="nb-timeline-item">
+            <div class="nb-timeline-card">
+                <div class="nb-timeline-meta">
+                    <span class="nb-timeline-type">{{ log.action_type }}</span>
+                    {{ log.operated_at|date:"Y-m-d H:i" }} &mdash; {{ log.operator_name|default:"SYSTEM" }}
+                    {% if log.old_status and log.new_status %}
+                    &mdash; {{ log.old_status }} &rarr; {{ log.new_status }}
+                    {% endif %}
+                </div>
+                {% if log.action_detail %}
+                <div class="nb-timeline-detail">{{ log.action_detail }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--clr-gray);">No action history yet.</p>
+    {% endif %}
+</div>
+
+<!-- Reopen Modal -->
+{% if case.status == 'COMPLETE' and request.session.user_role == 'ADMIN' %}
+<div id="reopenModal" class="nb-modal-overlay" style="display:{% if show_reopen_modal %}flex{% else %}none{% endif %};">
+    <div class="nb-modal">
+        <h3 class="nb-modal-title">Reopen Case {{ case.case_no }}</h3>
+        <form method="post" action="{% url 'cases:reopen' case.id %}">
+            {% csrf_token %}
+            <div class="nb-form-group">
+                <label>Reopen Reason *</label>
+                <textarea name="reopen_reason" rows="3" style="width:100%;border:var(--border);border-radius:var(--radius);padding:8px;font-family:var(--font-main);" required>{% if reopen_form %}{{ reopen_form.reopen_reason.value|default:"" }}{% endif %}</textarea>
+            </div>
+            <div class="nb-btn-group">
+                <button type="submit" class="nb-btn nb-btn-orange">Confirm Reopen</button>
+                <button type="button" class="nb-btn nb-btn-outline" onclick="document.getElementById('reopenModal').style.display='none'">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+Django>=4.2,<5.0
+django-filter>=23.0
+sqlalchemy>=2.0
+pymssql>=2.2
+psycopg2-binary>=2.9
+pandas>=2.0
+openpyxl>=3.1
+xlrd>=2.0
+watchdog>=3.0
+whitenoise>=6.5
+waitress>=2.1
+gunicorn>=21.0

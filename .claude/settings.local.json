@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd C:\\\\Users\\\\yangw\\\\Code\\\\py_project\\\\qdr_tracking_system_backup:*)"
+    ]
+  }
+}

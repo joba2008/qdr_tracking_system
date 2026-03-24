@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management - QDR Tracking{% endblock %}
+
+{% block content %}
+<div class="nb-flex-between nb-mb-16">
+    <h2 class="nb-page-title">User Management</h2>
+    <a href="{% url 'users:create' %}" class="nb-btn nb-btn-primary">+ New User</a>
+</div>
+
+<!-- Filters -->
+<div class="nb-filter-bar">
+    <form method="get" class="nb-form-inline">
+        <div class="nb-form-group">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ q_username }}" placeholder="Search...">
+        </div>
+        <div class="nb-form-group">
+            <label>Role</label>
+            <select name="role">
+                <option value="">All</option>
+                <option value="ADMIN" {% if q_role == 'ADMIN' %}selected{% endif %}>Admin</option>
+                <option value="CASE_OWNER" {% if q_role == 'CASE_OWNER' %}selected{% endif %}>Case Owner</option>
+                <option value="VIEWER" {% if q_role == 'VIEWER' %}selected{% endif %}>Viewer</option>
+            </select>
+        </div>
+        <div class="nb-form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="">All</option>
+                <option value="active" {% if q_status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if q_status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="nb-form-group">
+            <button type="submit" class="nb-btn nb-btn-blue nb-btn-sm">Filter</button>
+            <a href="{% url 'users:list' %}" class="nb-btn nb-btn-outline nb-btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- User Table -->
+<div class="nb-table-wrapper">
+    <table class="nb-table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Display Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Active</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.display_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    <span class="nb-tag nb-role-{{ u.role|lower }}" style="color:#fff;">{{ u.get_role_display }}</span>
+                </td>
+                <td>
+                    {% if u.is_active %}
+                    <span class="nb-tag" style="background:var(--clr-green);">Active</span>
+                    {% else %}
+                    <span class="nb-tag" style="background:var(--clr-gray);">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <a href="{% url 'users:edit' u.id %}" class="nb-btn nb-btn-blue nb-btn-sm">Edit</a>
+                    {% if u.id != current_user.id %}
+                    <a href="{% url 'users:toggle_active' u.id %}" class="nb-btn nb-btn-sm {% if u.is_active %}nb-btn-red{% else %}nb-btn-green{% endif %}"
+                       onclick="return confirm('{% if u.is_active %}Disable{% else %}Enable{% endif %} user {{ u.username }}?')">
+                        {% if u.is_active %}Disable{% else %}Enable{% endif %}
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="nb-text-center" style="padding:24px;">No users found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if users.has_other_pages %}
+<div class="nb-pagination">
+    {% if users.has_previous %}
+    <a href="?page={{ users.previous_page_number }}&username={{ q_username }}&role={{ q_role }}&status={{ q_status }}">Prev</a>
+    {% endif %}
+    {% for num in users.paginator.page_range %}
+    {% if users.number == num %}
+    <span class="nb-page-current">{{ num }}</span>
+    {% elif num > users.number|add:'-3' and num < users.number|add:'3' %}
+    <a href="?page={{ num }}&username={{ q_username }}&role={{ q_role }}&status={{ q_status }}">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    {% if users.has_next %}
+    <a href="?page={{ users.next_page_number }}&username={{ q_username }}&role={{ q_role }}&status={{ q_status }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

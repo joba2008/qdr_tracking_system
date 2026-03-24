@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Start Case {{ case.case_no }} - QDR Tracking{% endblock %}
+
+{% block content %}
+<div class="nb-flex-between nb-mb-16">
+    <h2 class="nb-page-title">Start Case: {{ case.case_no }}</h2>
+    <a href="{% url 'cases:table' %}?status=PENDING" class="nb-btn nb-btn-outline">Back to Table</a>
+</div>
+
+<div class="nb-two-col">
+    <!-- Left: Case Info (read-only) -->
+    <div class="nb-card">
+        <div class="nb-card-header">Case Information</div>
+        <div class="nb-info-grid">
+            <div class="nb-info-item">
+                <div class="nb-info-label">Case ID</div>
+                <div class="nb-info-value">{{ case.case_no }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Status</div>
+                <div class="nb-info-value">
+                    <span class="nb-tag nb-tag-pending">{{ case.get_status_display }}</span>
+                </div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Lot ID</div>
+                <div class="nb-info-value">{{ case.lot_id|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Device</div>
+                <div class="nb-info-value">{{ case.device|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Design ID</div>
+                <div class="nb-info-value">{{ case.design_id|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">QDR / CQDR</div>
+                <div class="nb-info-value">
+                    {% if case.qdr_flag %}<span class="nb-tag nb-tag-qdr">QDR</span>{% endif %}
+                    {% if case.cqdr_flag %}<span class="nb-tag nb-tag-cqdr">CQDR</span>{% endif %}
+                </div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Type.S</div>
+                <div class="nb-info-value">{{ case.type_s|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Defect Mode</div>
+                <div class="nb-info-value">{{ case.defect_mode|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Station</div>
+                <div class="nb-info-value">{{ case.station|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Scrap Qty</div>
+                <div class="nb-info-value">{{ case.scrap_qty|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Input Qty</div>
+                <div class="nb-info-value">{{ case.input_qty|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item">
+                <div class="nb-info-label">Scrap DateTime</div>
+                <div class="nb-info-value">{{ case.scrap_datetime|date:"Y-m-d H:i"|default:"-" }}</div>
+            </div>
+            <div class="nb-info-item" style="grid-column: 1 / -1;">
+                <div class="nb-info-label">Result</div>
+                <div class="nb-info-value" style="word-break:break-word; white-space:normal;">{{ case.result_text|default:"-" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Start Form -->
+    <div class="nb-card">
+        <div class="nb-card-header">Start Case</div>
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="nb-form-group">
+                <label for="id_case_owner">Case Owner *</label>
+                {{ form.case_owner }}
+                {% for error in form.case_owner.errors %}
+                <small style="color:var(--clr-red);font-weight:700;">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <div class="nb-form-group">
+                <label for="id_create_ticket_time">Create Ticket Time</label>
+                {{ form.create_ticket_time }}
+            </div>
+
+            <div class="nb-form-group">
+                <label for="id_start_comment">Comment</label>
+                {{ form.start_comment }}
+            </div>
+
+            <div class="nb-form-group">
+                <div class="nb-checkbox-group">
+                    {{ form.notify_owner }}
+                    <label for="id_notify_owner">Notify Owner by Email</label>
+                </div>
+            </div>
+
+            <div class="nb-btn-group">
+                <button type="submit" class="nb-btn nb-btn-primary">Save and Start</button>
+                <a href="{% url 'cases:table' %}" class="nb-btn nb-btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

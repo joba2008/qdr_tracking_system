@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PCDRAM QDR Tracking System{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+    <!-- HEADER -->
+    <header class="nb-header">
+        <div class="nb-header-left">
+            <button class="nb-sidebar-toggle" id="sidebar-toggle" title="Toggle menu">
+                <span class="nb-hamburger">&#9776;</span>
+            </button>
+            <h1 class="nb-logo">QDR TRACKING</h1>
+        </div>
+        <div class="nb-header-right">
+            {% if request.session.username %}
+            <span class="nb-user-badge">
+                <strong>{{ request.session.display_name }}</strong>
+                <span class="nb-role-tag nb-role-{{ request.session.user_role|lower }}">{{ request.session.user_role }}</span>
+            </span>
+            <a href="{% url 'users:logout' %}" class="nb-btn nb-btn-sm nb-btn-dark">Logout</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="nb-layout">
+        <!-- SIDEBAR -->
+        {% if request.session.username %}
+        <nav class="nb-sidebar">
+            <a href="{% url 'cases:table' %}" class="nb-nav-item {% if request.resolver_match.url_name == 'table' %}nb-active{% endif %}">
+                Case Table
+            </a>
+            <a href="{% url 'cases:my_cases' %}" class="nb-nav-item {% if request.resolver_match.url_name == 'my_cases' %}nb-active{% endif %}">
+                My Cases
+            </a>
+            <a href="{% url 'cases:import_logs' %}" class="nb-nav-item {% if request.resolver_match.url_name == 'import_logs' %}nb-active{% endif %}">
+                Import Logs
+            </a>
+            {% if request.session.user_role == 'ADMIN' %}
+            <a href="{% url 'users:list' %}" class="nb-nav-item {% if request.resolver_match.app_name == 'users' and request.resolver_match.url_name == 'list' %}nb-active{% endif %}">
+                User Management
+            </a>
+            {% endif %}
+            <div class="nb-dev-badge">AUTO-YUCHUNWEI</div>
+        </nav>
+        {% endif %}
+
+        <!-- MAIN CONTENT -->
+        <main class="nb-main">
+            {% if messages %}
+            <div class="nb-messages">
+                {% for message in messages %}
+                <div class="nb-alert nb-alert-{{ message.tags }}">
+                    {{ message }}
+                    <button class="nb-alert-close" onclick="this.parentElement.remove()">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="nb-footer">
+        <span>PCDRAM QDR Tracking System v1.0</span>
+        <span>|</span>
+        <span>Internal Use Only</span>
+    </footer>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    <script>
+    (function() {
+        var btn = document.getElementById('sidebar-toggle');
+        if (!btn) return;
+        if (localStorage.getItem('sidebar') !== 'open') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+        btn.addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebar',
+                document.body.classList.contains('sidebar-collapsed') ? 'closed' : 'open');
+        });
+    })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

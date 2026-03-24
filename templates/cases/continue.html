@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Continue Case {{ case.case_no }} - QDR Tracking{% endblock %}
+
+{% block content %}
+<div class="nb-flex-between nb-mb-16">
+    <h2 class="nb-page-title">Continue Case: {{ case.case_no }}</h2>
+    <a href="{% url 'cases:table' %}?status=IN_PROGRESS" class="nb-btn nb-btn-outline">Back to Table</a>
+</div>
+
+<!-- Case Summary Card -->
+<div class="nb-card" style="margin-bottom:24px;">
+    <div class="nb-card-header">Case Summary</div>
+    <div class="nb-info-grid">
+        <div class="nb-info-item">
+            <div class="nb-info-label">Case ID</div>
+            <div class="nb-info-value">{{ case.case_no }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Status</div>
+            <div class="nb-info-value">
+                <span class="nb-tag nb-tag-in_progress">In Progress</span>
+            </div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Lot ID</div>
+            <div class="nb-info-value">{{ case.lot_id|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Device</div>
+            <div class="nb-info-value">{{ case.device|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">QDR / CQDR</div>
+            <div class="nb-info-value">
+                {% if case.qdr_flag %}<span class="nb-tag nb-tag-qdr">QDR</span>{% endif %}
+                {% if case.cqdr_flag %}<span class="nb-tag nb-tag-cqdr">CQDR</span>{% endif %}
+            </div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Owner</div>
+            <div class="nb-info-value">{{ case.owner_name|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Scrap Qty</div>
+            <div class="nb-info-value">{{ case.scrap_qty|default:"-" }}</div>
+        </div>
+        <div class="nb-info-item">
+            <div class="nb-info-label">Ticket Time</div>
+            <div class="nb-info-value">{{ case.create_ticket_time|date:"Y-m-d H:i"|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Form -->
+<div class="nb-card" style="margin-bottom:24px;">
+    <div class="nb-card-header">Update Case</div>
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="nb-form-group">
+            <label>Latest Action</label>
+            {{ form.latest_action }}
+        </div>
+
+        <div class="nb-two-col" style="gap:16px;">
+            <div class="nb-form-group">
+                <label>Root Cause</label>
+                {{ form.root_cause }}
+            </div>
+            <div class="nb-form-group">
+                <label>Containment Action</label>
+                {{ form.containment_action }}
+            </div>
+        </div>
+
+        <div class="nb-two-col" style="gap:16px;">
+            <div class="nb-form-group">
+                <label>Corrective Action</label>
+                {{ form.corrective_action }}
+            </div>
+            <div class="nb-form-group">
+                <label>Affected Qty</label>
+                {{ form.affected_qty }}
+                {% for error in form.affected_qty.errors %}
+                <small style="color:var(--clr-red);font-weight:700;">{{ error }}</small>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="nb-form-group">
+            <label>Remark</label>
+            {{ form.remark }}
+        </div>
+
+        <div class="nb-btn-group">
+            <button type="submit" name="submit_action" value="update" class="nb-btn nb-btn-blue">Update Case</button>
+            <button type="submit" name="submit_action" value="complete" class="nb-btn nb-btn-red"
+                    onclick="return confirm('Mark this case as Complete? This action requires Latest Action to be filled.')">
+                Mark Complete
+            </button>
+            <a href="{% url 'cases:table' %}" class="nb-btn nb-btn-outline">Back to Table</a>
+        </div>
+    </form>
+</div>
+
+<!-- Action History Timeline -->
+<div class="nb-card">
+    <div class="nb-card-header">Action History</div>
+    {% if action_logs %}
+    <div class="nb-timeline">
+        {% for log in action_logs %}
+        <div class="nb-timeline-item">
+            <div class="nb-timeline-card">
+                <div class="nb-timeline-meta">
+                    <span class="nb-timeline-type">{{ log.action_type }}</span>
+                    {{ log.operated_at|date:"Y-m-d H:i" }} &mdash; {{ log.operator_name|default:"SYSTEM" }}
+                    {% if log.old_status and log.new_status %}
+                    &mdash; {{ log.old_status }} &rarr; {{ log.new_status }}
+                    {% endif %}
+                </div>
+                {% if log.action_detail %}
+                <div class="nb-timeline-detail">{{ log.action_detail }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--clr-gray);">No action history yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

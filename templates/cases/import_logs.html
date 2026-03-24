@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Logs - QDR Tracking{% endblock %}
+
+{% block content %}
+<h2 class="nb-page-title">Import Logs</h2>
+
+<!-- Filters -->
+<div class="nb-filter-bar">
+    <form method="get" class="nb-form-inline">
+        <div class="nb-form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="">All</option>
+                <option value="NEW" {% if status_filter == 'NEW' %}selected{% endif %}>New</option>
+                <option value="SUCCESS" {% if status_filter == 'SUCCESS' %}selected{% endif %}>Success</option>
+                <option value="FAILED" {% if status_filter == 'FAILED' %}selected{% endif %}>Failed</option>
+                <option value="PARTIAL" {% if status_filter == 'PARTIAL' %}selected{% endif %}>Partial</option>
+            </select>
+        </div>
+        <div class="nb-form-group">
+            <label>Date</label>
+            <input type="date" name="date" value="{{ date_filter }}">
+        </div>
+        <div class="nb-form-group">
+            <button type="submit" class="nb-btn nb-btn-blue nb-btn-sm">Filter</button>
+            <a href="{% url 'cases:import_logs' %}" class="nb-btn nb-btn-outline nb-btn-sm">Clear</a>
+        </div>
+    </form>
+</div>
+
+<!-- Logs Table -->
+<div class="nb-table-wrapper">
+    <table class="nb-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>File Name</th>
+                <th>File Path</th>
+                <th>Status</th>
+                <th>Total Rows</th>
+                <th>Success</th>
+                <th>Failed</th>
+                <th>Imported At</th>
+                <th>Error</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.id }}</td>
+                <td><strong>{{ log.file_name }}</strong></td>
+                <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;" title="{{ log.file_path }}">{{ log.file_path }}</td>
+                <td>
+                    <span class="nb-tag {% if log.import_status == 'SUCCESS' %}nb-tag-complete{% elif log.import_status == 'FAILED' %}nb-tag-error{% elif log.import_status == 'PARTIAL' %}nb-tag-pending{% else %}nb-tag-in_progress{% endif %}">
+                        {{ log.import_status }}
+                    </span>
+                </td>
+                <td>{{ log.total_rows }}</td>
+                <td>{{ log.success_rows }}</td>
+                <td>{{ log.failed_rows }}</td>
+                <td>{{ log.imported_at|date:"Y-m-d H:i" }}</td>
+                <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;" title="{{ log.error_message }}">
+                    {{ log.error_message|truncatewords:10|default:"-" }}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="9" class="nb-text-center" style="padding:24px;">No import logs found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if logs.has_other_pages %}
+<div class="nb-pagination">
+    {% if logs.has_previous %}
+    <a href="?page={{ logs.previous_page_number }}&status={{ status_filter }}&date={{ date_filter }}">Prev</a>
+    {% endif %}
+    {% for num in logs.paginator.page_range %}
+    {% if logs.number == num %}
+    <span class="nb-page-current">{{ num }}</span>
+    {% elif num > logs.number|add:'-3' and num < logs.number|add:'3' %}
+    <a href="?page={{ num }}&status={{ status_filter }}&date={{ date_filter }}">{{ num }}</a>
+    {% endif %}
+    {% endfor %}
+    {% if logs.has_next %}
+    <a href="?page={{ logs.next_page_number }}&status={{ status_filter }}&date={{ date_filter }}">Next</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
