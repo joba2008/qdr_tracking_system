@@ -1,4 +1,0 @@
-Case_No,business_key,LotID,NPI,Automotive,PackageType,ProductFamily,QDR,CQDR,MES_Scrap_Location,MES_Scrap_Code,Station,Type.S,Defect Mode,Scrap_Qty,Input_Qty,Pass_Qty,Scrap_DateTime,TrueTrigger,Status,Case Owner,Create Ticket Time,Affected Qty
-CASE-0001,25XC00021.07|A317|C12|15.0,25XC00021.07,NO,YES,FBGA,DRAM-DDR 5,Y,Y,A317,C12,,,,15.0,4425,0,2026/1/7 16:40:00,True,Pending,,,
-CASE-0002,25XC00023.01|A316|C14|25.0,25XC00023.01,NO,YES,FBGA,DRAM-DDR 5,Y,,A316,C14,,,,25.0,4475,4450,2026/1/7 16:01:00,True,Pending,,,
-CASE-0003,25XC00023.03|AQ23|C96|25.0,25XC00023.03,NO,YES,FBGA,DRAM-DDR 5,Y,,AQ23,C96,,,,25.0,4500,0,2026/1/7 16:29:00,True,Pending,,,

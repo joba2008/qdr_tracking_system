@@ -1,5 +1,0 @@
-LotID,NPI,Automotive,PackageType,DieInComplete,ProductFamily,Code,MES_Scrap_Location,MES_Scrap_Code,Scrap_CodeMode,Scrap_Qty,Limit,Input_Qty,Pass_Qty,Result,Scrap_DateTime,TrueTrigger
-25XC00021.07,NO,YES,FBGA,1,DRAM-DDR 5,CRHD01,A317,C12,,15.0,5,4425,0,"((@C12>=5);[15.0];((15.0>=5.0)(((@C13>=5) AND ((@C13/@TOT)>=0.005));[25.0];((25.0>=5.0) AND (0.565%);(25.0/4425.0>=0.005)))",2026/1/7 16:40:00,True
-25XC00023.01,NO,YES,FBGA,1,DRAM-DDR 5,CRHD01,A316,C14,,25.0,5,4475,4450,"((@C14>=5) AND ((@C14/@TOT)>=0.005));[25.0];((25.0>=5.0) AND (0.559%);(25.0/4475.0>=0.005))",2026/1/7 16:01:00,True
-25XC00023.03,NO,YES,FBGA,1,DRAM-DDR 5,CRHD01,AQ23,C96,,25.0,5,4500,0,"((@C96>=5) AND ((@C96/@TOT)>=0.005));[25.0];((25.0>=5.0) AND (0.556%);(25.0/4500.0>=0.005))",2026/1/7 16:29:00,True
-25XC00021.07,NO,YES,FBGA,1,DRAM-DDR 5,CQHD01,A317,C12,,15.0,10,4425,0,"((@C12>=10);[15.0];((15.0>=10.0)||@C60>=6);[7.0];(7.0>=6.0)) AND (@C13>=25);[25.0];(25.0>=25.0)",2026/1/7 16:40:00,True|False|True
